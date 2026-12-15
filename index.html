@@ -293,9 +293,38 @@
         .input-surface input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .input-surface input[type=number] { -moz-appearance: textfield; }
 
-        /* Segmented pill switcher */
-        .seg { background: #0e0e13; border: 1px solid var(--border-card); }
-        .seg-indicator { background: #262632; border: 1px solid #363646; }
+        /* LOGIN CARD — glass card with a luminous rim */
+        #loginView { position: relative; }
+        .login-dots {
+            position: absolute; inset: -140px -50vw; z-index: -1; pointer-events: none; opacity: 0.18;
+            background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 28px 28px;
+            -webkit-mask-image: radial-gradient(ellipse 45% 60% at 50% 50%, #000 35%, transparent 100%);
+                    mask-image: radial-gradient(ellipse 45% 60% at 50% 50%, #000 35%, transparent 100%);
+        }
+        .login-rim {
+            background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05), rgba(167,139,250,0.12));
+            box-shadow: 0 25px 70px -15px rgba(0,0,0,0.85), 0 0 50px -15px rgba(124,58,237,0.35);
+        }
+        .login-card { background: rgba(16, 15, 22, 0.85); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+        .login-input {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .login-input:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+        .login-input:focus { outline: none; border-color: rgba(167,139,250,0.7); background: rgba(255,255,255,0.07); box-shadow: 0 0 0 4px rgba(139,92,246,0.2); }
+        .login-cta {
+            background: linear-gradient(90deg, #7c3aed, #8b5cf6, #6366f1);
+            box-shadow: 0 8px 24px -6px rgba(124,58,237,0.65);
+            transition: filter 0.2s, box-shadow 0.2s, transform 0.2s;
+        }
+        .login-cta:hover { filter: brightness(1.1); box-shadow: 0 10px 28px -4px rgba(139,92,246,0.8); }
+        .login-cta:active { transform: scale(0.985); }
+        .login-cta:focus { outline: none; }
+        .login-cta:focus-visible { box-shadow: 0 0 0 2px #100f16, 0 0 0 4px #c4b5fd; }
+        .login-cta:disabled { cursor: not-allowed; opacity: 0.7; }
+        @keyframes loginShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+        .login-shake { animation: loginShake 0.35s ease-in-out; }
 
         /* Keep autofilled fields see-through */
         input:-webkit-autofill,
@@ -457,51 +486,88 @@
         <div class="flex-1 w-full flex flex-col items-center justify-center py-8 sm:py-10">
 
             <!-- LOGIN VIEW -->
-            <div id="loginView" class="view active mx-auto w-full" style="max-width: min(400px, calc(100vw - 40px));">
-                <div class="night-glass-card rounded-[24px] p-[40px] min-h-[496px] flex flex-col justify-center">
-                    <!-- Logo -->
-                    <div class="login-anim flex justify-center mb-5">
-                        <div class="w-24 h-24 rounded-full bg-[#202028] border border-[#2e2e3a] flex items-center justify-center overflow-hidden">
-                            <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB Logo" class="w-16 h-16 object-contain" />
-                        </div>
-                    </div>
+            <div id="loginView" class="view active mx-auto w-full" style="max-width: min(420px, calc(100vw - 32px));">
+                <!-- Soft dot grid behind the card -->
+                <div class="login-dots" aria-hidden="true"></div>
+                <!-- Luminous rim around the card -->
+                <div class="login-rim relative rounded-3xl p-px">
+                <section aria-labelledby="portal-heading" class="login-card relative overflow-hidden rounded-[23px] px-6 py-8 sm:px-8 sm:py-9">
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-violet-300/40 to-transparent"></div>
 
-                    <!-- Segmented switcher -->
-                    <div class="login-anim flex justify-center mb-6">
-                        <div role="tablist" aria-label="Login type" class="seg relative inline-flex items-center p-1 rounded-full">
-                            <div class="seg-indicator absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"></div>
-                            <button type="button" role="tab" aria-selected="true" class="relative z-10 px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full text-white min-w-[84px] text-center">Student</button>
-                            <button type="button" role="tab" aria-selected="false" onclick="showGate()" class="relative z-10 px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full text-zinc-400 hover:text-zinc-200 transition-colors min-w-[84px] text-center cursor-pointer">Staff</button>
-                        </div>
-                    </div>
-
-                    <h1 class="login-anim text-center text-[22px] sm:text-2xl font-semibold tracking-tight text-white mb-1.5">Welcome back</h1>
-                    <p class="login-anim text-center text-sm text-zinc-400 mb-6">Enter your Student ID for <span id="loginActiveYear" class="text-[#b79bff] font-medium">...</span>.</p>
-
-                    <div class="login-anim space-y-3.5">
-                        <label for="loginStudentID" class="sr-only">Student ID</label>
-                        <div class="input-surface rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
-                            <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><circle cx="8" cy="12" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h4"></path></svg>
-                            <input type="number" inputmode="numeric" id="loginStudentID" class="w-full bg-transparent text-center pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none" placeholder="Enter your Student ID" autocomplete="off" onkeyup="if(event.key==='Enter') studentLogin()"/>
+                    <header class="flex flex-col items-center text-center">
+                        <!-- Logo with glow -->
+                        <div class="login-anim group relative mb-5">
+                            <div aria-hidden="true" class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-violet-600/40 via-fuchsia-400/20 to-indigo-400/40 opacity-75 blur-md transition duration-500 group-hover:opacity-100"></div>
+                            <div class="relative flex h-20 w-20 items-center justify-center rounded-full border border-white/15 bg-[#181622] shadow-inner overflow-hidden">
+                                <img src="https://i.imgur.com/p2qZOL5.png" alt="Canyon Activities Board logo" class="w-14 h-14 object-contain" />
+                            </div>
                         </div>
 
-                        <div class="pt-2">
-                            <button class="w-full night-btn-primary py-3 rounded-xl text-sm font-semibold text-white flex justify-center items-center cursor-pointer" id="loginBtn" onclick="studentLogin()">
-                                <span>Sign in</span>
-                                <div class="loader" id="loginLoader"></div>
-                            </button>
+                        <!-- Sliding Student / Staff switcher -->
+                        <div role="tablist" aria-label="Account type" class="login-anim relative mb-6 grid w-full max-w-[230px] grid-cols-2 rounded-full border border-white/10 bg-white/[0.04] p-1">
+                            <div id="loginTabIndicator" aria-hidden="true" class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white/[0.12] shadow-sm ring-1 ring-white/15 transition-transform duration-300 ease-out"></div>
+                            <button type="button" role="tab" id="loginTabStudent" aria-selected="true" aria-controls="loginForm" data-role="student" onclick="setLoginRole('student')" class="login-tab relative z-10 rounded-full py-2 text-xs font-semibold text-white transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">Student</button>
+                            <button type="button" role="tab" id="loginTabStaff" aria-selected="false" aria-controls="loginForm" data-role="staff" onclick="setLoginRole('staff')" class="login-tab relative z-10 rounded-full py-2 text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">Staff</button>
                         </div>
-                    </div>
 
-                    <div class="login-anim flex items-center gap-3 my-6">
-                        <div class="h-px flex-1 bg-[#2a2a35]"></div>
-                        <span class="text-[11px] font-medium tracking-wider uppercase text-zinc-400">Canyon Activities Board</span>
-                        <div class="h-px flex-1 bg-[#2a2a35]"></div>
-                    </div>
+                        <h1 id="portal-heading" class="login-anim text-2xl font-bold tracking-tight text-white">Welcome back</h1>
+                        <p class="login-anim mt-1.5 text-sm text-zinc-400"><span id="loginSubtitleLead">Enter your Student ID for</span> <span id="loginActiveYear" class="font-medium text-violet-300">...</span>.</p>
+                    </header>
 
-                    <p class="login-anim text-center text-xs text-zinc-400/90 leading-relaxed">
-                        &copy; <span id="year"></span> Canyon Activities Board
-                    </p>
+                    <form id="loginForm" class="login-anim mt-7 space-y-4" novalidate onsubmit="event.preventDefault(); submitLogin();">
+                        <!-- Student ID -->
+                        <div id="loginStudentGroup" class="space-y-1.5">
+                            <label for="loginStudentID" class="block text-xs font-medium text-zinc-300">Student ID</label>
+                            <div class="group relative">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-500 transition-colors group-focus-within:text-violet-400">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><circle cx="8.5" cy="11.5" r="2"></circle><path d="M5.5 16c.8-1.4 2-2 3-2s2.2.6 3 2"></path><path d="M14.5 10h4"></path><path d="M14.5 14h3"></path></svg>
+                                </div>
+                                <input id="loginStudentID" name="studentId" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 20491823" aria-describedby="loginFeedback" class="login-input w-full rounded-xl py-3 pl-10 pr-10 text-sm text-white placeholder-zinc-500" />
+                                <button type="button" id="loginClearBtn" aria-label="Clear Student ID" onclick="clearLoginStudentId()" class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-500 hover:text-zinc-200 focus:outline-none">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Staff password (Staff tab only) -->
+                        <div id="loginStaffGroup" class="hidden space-y-1.5">
+                            <label for="adminPass" class="block text-xs font-medium text-zinc-300">Staff Password</label>
+                            <div class="group relative">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-500 transition-colors group-focus-within:text-violet-400">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                </div>
+                                <input id="adminPass" name="staffPassword" type="password" autocomplete="off" spellcheck="false" placeholder="Enter the staff password" aria-describedby="loginFeedback" class="login-input no-save-pass w-full rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-zinc-500" />
+                            </div>
+                        </div>
+
+                        <!-- Inline error / status banner -->
+                        <div id="loginFeedback" role="status" aria-live="polite" class="hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium"></div>
+
+                        <button type="submit" id="loginBtn" class="login-cta group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-3 text-sm font-semibold text-white">
+                            <span aria-hidden="true" class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"></span>
+                            <svg id="loginSpinner" class="hidden h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z"></path></svg>
+                            <span id="loginBtnLabel">Sign in</span>
+                            <svg id="loginArrow" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                        </button>
+
+                        <div class="flex items-center justify-center pt-1">
+                            <button type="button" onclick="document.getElementById('loginHelp').classList.toggle('hidden')" class="text-xs font-medium text-zinc-400 transition-colors hover:text-violet-300 focus:outline-none focus-visible:underline">Trouble signing in?</button>
+                        </div>
+                        <div id="loginHelp" class="hidden rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-xs leading-relaxed text-zinc-400">
+                            Use your GCU Student ID with no dashes or spaces. If it isn't recognized for the current year, contact your CAB Coordinator or email
+                            <a href="mailto:cab@gcu.edu" class="font-medium text-violet-300 underline decoration-violet-400/40 underline-offset-2 hover:text-violet-200">cab@gcu.edu</a>.
+                        </div>
+                    </form>
+
+                    <footer class="login-anim mt-8">
+                        <div class="flex items-center gap-3">
+                            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-white/10"></div>
+                            <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Canyon Activities Board</span>
+                            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-white/10 to-white/10"></div>
+                        </div>
+                        <p class="mt-3 text-center text-[11px] text-zinc-500">&copy; <span id="year"></span> Canyon Activities Board. All rights reserved.</p>
+                    </footer>
+                </section>
                 </div>
             </div>
 
@@ -920,26 +986,6 @@
         </div> <!-- End Center Wrapper -->
 
     </main>
-    </div>
-
-    <!-- Admin Login Modal -->
-    <div id="gateModal" class="fixed inset-0 z-[1000] hidden items-center justify-center p-4">
-        <div id="gateBackdrop" class="absolute inset-0 modal-backdrop" onclick="hideGate()"></div>
-        <div id="gateCard" class="relative w-full max-w-sm night-glass-card rounded-3xl p-8 flex flex-col items-center text-center shadow-2xl border-purple-400/40 z-10 transition-all duration-300">
-            <div class="logo-box mb-5">
-                <div class="w-20 h-20 rounded-full bg-[#202028] border border-[#2e2e3a] flex items-center justify-center relative z-10">
-                    <i data-lucide="lock" class="w-8 h-8 text-gray-300"></i>
-                </div>
-            </div>
-            <h3 class="text-3xl font-bold mb-2 text-white tracking-tight">Staff Login</h3>
-            <p class="text-gray-400 font-light text-sm mb-8">Enter admin password to access system settings and master hours.</p>
-            
-            <input type="password" id="adminPass" class="control-input text-center mb-6 no-save-pass" placeholder="Password" autocomplete="off" spellcheck="false" onkeyup="if(event.key==='Enter') verifyAdmin()"/>
-            
-            <button class="w-full night-btn-primary font-semibold py-3.5 rounded-xl flex justify-center items-center gap-2 text-base" id="gateBtn" onclick="verifyAdmin()">
-                <span>Authorize</span> <div class="loader" id="gateLoader"></div>
-            </button>
-        </div>
     </div>
 
     <!-- Student Detail Modal -->
@@ -1987,13 +2033,14 @@
     async function init() {
         document.getElementById('year').textContent = new Date().getFullYear();
         lucide.createIcons();
-        
+        initLoginForm();
+
         // Immediately show login view so animations trigger visibly
         switchView('login');
         
         // GSAP Entrance Animations with Elastic Logo Reveal
         // Simple flat fade-in entrance
-        gsap.fromTo("#loginView .night-glass-card", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" });
+        gsap.fromTo("#loginView .login-rim", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" });
         gsap.fromTo("#loginView .login-anim", { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.35, ease: "power2.out", clearProps: "all" });
 
         const adminFilter = document.getElementById('adminWeekFilter');
@@ -2061,13 +2108,88 @@
 
     const REMEMBERED_STUDENT_KEY = 'ts_remembered_student_id';
 
+    // ==========================================
+    // LOGIN CARD (Student / Staff)
+    // ==========================================
+    let loginRole = 'student';
+
+    function initLoginForm() {
+        const idInput = document.getElementById('loginStudentID');
+        idInput.addEventListener('input', () => {
+            clearLoginFeedback();
+            document.getElementById('loginClearBtn').classList.toggle('hidden', idInput.value.length === 0);
+        });
+        document.getElementById('adminPass').addEventListener('input', clearLoginFeedback);
+    }
+
+    function setLoginRole(role) {
+        if (loginRole === role) return;
+        loginRole = role;
+        clearLoginFeedback();
+        document.getElementById('loginTabIndicator').style.transform = role === 'student' ? 'translateX(0%)' : 'translateX(100%)';
+        document.querySelectorAll('.login-tab').forEach(btn => {
+            const active = btn.dataset.role === role;
+            btn.setAttribute('aria-selected', String(active));
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('text-zinc-400', !active);
+            btn.classList.toggle('hover:text-zinc-200', !active);
+        });
+        const isStudent = role === 'student';
+        document.getElementById('loginSubtitleLead').textContent = isStudent ? 'Enter your Student ID for' : 'Sign in with the CAB staff password for';
+        document.getElementById('loginStudentGroup').classList.toggle('hidden', !isStudent);
+        document.getElementById('loginStaffGroup').classList.toggle('hidden', isStudent);
+        document.getElementById('loginStudentID').value = '';
+        document.getElementById('adminPass').value = '';
+        document.getElementById('loginClearBtn').classList.add('hidden');
+        document.getElementById(isStudent ? 'loginStudentID' : 'adminPass').focus();
+    }
+
+    function clearLoginStudentId() {
+        const input = document.getElementById('loginStudentID');
+        input.value = '';
+        document.getElementById('loginClearBtn').classList.add('hidden');
+        clearLoginFeedback();
+        input.focus();
+    }
+
+    function submitLogin() {
+        return loginRole === 'staff' ? verifyAdmin() : studentLogin();
+    }
+
+    function setLoginBusy(busy) {
+        document.getElementById('loginBtn').disabled = busy;
+        document.getElementById('loginSpinner').classList.toggle('hidden', !busy);
+        document.getElementById('loginArrow').classList.toggle('hidden', busy);
+        document.getElementById('loginBtnLabel').textContent = busy ? 'Verifying...' : 'Sign in';
+    }
+
+    function showLoginFeedback(message, inputId) {
+        const el = document.getElementById('loginFeedback');
+        el.className = 'flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium border-rose-500/30 bg-rose-500/10 text-rose-200';
+        el.innerHTML = '<svg class="h-4 w-4 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span></span>';
+        el.querySelector('span').textContent = message;
+        if (inputId) {
+            const input = document.getElementById(inputId);
+            input.classList.remove('login-shake');
+            void input.offsetWidth;
+            input.classList.add('login-shake');
+            setTimeout(() => input.classList.remove('login-shake'), 380);
+            input.focus();
+        }
+    }
+
+    function clearLoginFeedback() {
+        const el = document.getElementById('loginFeedback');
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+    }
+
     async function studentLogin(idOverride) {
         const idInput = (idOverride != null ? idOverride : document.getElementById('loginStudentID').value).trim();
-        if(!idInput) return showToast("Please enter your Student ID", true);
+        if(!idInput) return showLoginFeedback('Please enter your Student ID to continue.', 'loginStudentID');
 
-        const btn = document.getElementById('loginBtn');
-        const loader = document.getElementById('loginLoader');
-        btn.disabled = true; loader.style.display = 'inline-block';
+        clearLoginFeedback();
+        setLoginBusy(true);
 
         try {
             const [rosterRows, subRows, draftRows] = await Promise.all([
@@ -2080,7 +2202,7 @@
                 // A remembered ID that no longer matches a roster entry (removed student,
                 // fresh year, etc.) should stop being replayed on every future visit.
                 if (idOverride != null) localStorage.removeItem(REMEMBERED_STUDENT_KEY);
-                showToast('Student ID not found.', true);
+                showLoginFeedback("We couldn't find that Student ID.", idOverride != null ? null : 'loginStudentID');
                 return;
             }
 
@@ -2146,11 +2268,12 @@
             initTimesheetView();
             switchView('timesheet');
             document.getElementById('loginStudentID').value = '';
+            document.getElementById('loginClearBtn').classList.add('hidden');
         } catch (e) {
             console.error('studentLogin error:', e);
-            showToast('Connection error: ' + e.message, true);
+            showLoginFeedback('Connection error: ' + e.message);
         } finally {
-            btn.disabled = false; loader.style.display = 'none';
+            setLoginBusy(false);
         }
     }
 
@@ -3812,24 +3935,6 @@
         }});
     }
 
-    function showGate() { 
-        const modal = document.getElementById('gateModal');
-        modal.style.display = 'flex'; 
-        modal.classList.remove('hidden');
-        gsap.fromTo("#gateBackdrop", { opacity: 0 }, { opacity: 1, duration: 0.3 });
-        gsap.fromTo("#gateCard", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.5)" });
-    }
-    
-    function hideGate() { 
-        gsap.to("#gateModal", {opacity: 0, duration: 0.2, onComplete: () => {
-            const modal = document.getElementById('gateModal');
-            modal.style.display = 'none'; 
-            modal.classList.add('hidden');
-            modal.style.opacity = '1';
-            document.getElementById('adminPass').value = ""; 
-        }});
-    }
-
     // The password is checked inside Supabase (admin_password.sql) so it never reaches the
     // browser. Until that script has been run the function doesn't exist (404), so fall back
     // to the old plain-text settings row to avoid locking staff out.
@@ -3845,14 +3950,13 @@
 
     async function verifyAdmin() {
         const pass = document.getElementById('adminPass').value;
-        if(!pass) return showToast("Password Required", true);
+        if(!pass) return showLoginFeedback('Please enter the staff password.', 'adminPass');
 
-        const btn = document.getElementById('gateBtn');
-        const loader = document.getElementById('gateLoader');
-        btn.disabled = true; loader.style.display = 'inline-block';
+        clearLoginFeedback();
+        setLoginBusy(true);
 
         try {
-            if (!(await checkAdminPassword(pass))) { showToast('Incorrect Password', true); return; }
+            if (!(await checkAdminPassword(pass))) { showLoginFeedback('Incorrect password.', 'adminPass'); return; }
 
             state.adminPassword = pass;
             const [subRows, rosterRows] = await Promise.all([
@@ -3880,15 +3984,15 @@
             state.rosters = rosters;
             state.adminViewingYear = state.activeYear;
 
-            hideGate(); showToast('Access Granted');
+            document.getElementById('adminPass').value = ''; showToast('Access Granted');
             renderSettingsManager();
             renderDashboard();
             switchView('dashboard');
         } catch (e) {
             console.error('verifyAdmin error:', e);
-            showToast('Connection error: ' + e.message, true);
+            showLoginFeedback('Connection error: ' + e.message);
         } finally {
-            btn.disabled = false; loader.style.display = 'none';
+            setLoginBusy(false);
         }
     }
 
