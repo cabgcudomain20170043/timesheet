@@ -294,7 +294,10 @@
         .input-surface input[type=number] { -moz-appearance: textfield; }
 
         /* LOGIN CARD — glass card with a luminous rim */
-        #loginView { position: relative; }
+        #loginView { position: relative; max-width: min(420px, calc(100vw - 32px)); }
+        /* Desktops shrink the root font to 14px; zoom the login card back to the
+           16px sizing of the design so it renders 420px wide at full scale. */
+        @media (min-width: 768px) { #loginView { zoom: calc(16 / 14); max-width: calc(420px * 14 / 16); } }
         .login-dots {
             position: absolute; inset: -140px -50vw; z-index: -1; pointer-events: none; opacity: 0.18;
             background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px); background-size: 28px 28px;
@@ -486,7 +489,7 @@
         <div class="flex-1 w-full flex flex-col items-center justify-center py-8 sm:py-10">
 
             <!-- LOGIN VIEW -->
-            <div id="loginView" class="view active mx-auto w-full" style="max-width: min(420px, calc(100vw - 32px));">
+            <div id="loginView" class="view active mx-auto w-full">
                 <!-- Soft dot grid behind the card -->
                 <div class="login-dots" aria-hidden="true"></div>
                 <!-- Luminous rim around the card -->
