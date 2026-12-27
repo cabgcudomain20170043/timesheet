@@ -35,6 +35,26 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Seasonal look, decided once per page load on Arizona time:
+           christmas: the day after Thanksgiving through Dec 26 (snowfall)
+           newyear:   Dec 27 through Jan 31 (fireworks, gold theme, countdown)
+         To preview out of season, add ?season=newyear, ?season=christmas or ?season=none to the URL. -->
+    <script>
+        window.CAB_SEASON = (function () {
+            const [y, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' }).split('-').map(Number);
+            const nov1 = new Date(Date.UTC(y, 10, 1)).getUTCDay();        // 0 = Sunday
+            const thanksgiving = 1 + ((4 - nov1 + 7) % 7) + 21;           // 4th Thursday of November
+            let name = 'none';
+            if ((m === 11 && d > thanksgiving) || (m === 12 && d <= 26)) name = 'christmas';
+            else if ((m === 12 && d >= 27) || m === 1) name = 'newyear';
+            const preview = new URLSearchParams(location.search).get('season');
+            if (['newyear', 'christmas', 'none'].includes(preview)) name = preview;
+            document.documentElement.classList.add('season-' + name);
+            // The year being celebrated: this one in January, otherwise the one coming up
+            return { name, year: m === 1 ? y : y + 1 };
+        })();
+    </script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -462,6 +482,63 @@
         .cam-like-btn:active { transform: scale(0.88); }
         .cam-like-btn.liked { color: #fb7185; border-color: rgba(251, 113, 133, 0.6); background: rgba(244, 63, 94, 0.15); }
         .cam-like-btn.liked svg { fill: currentColor; }
+
+        /* NEW YEAR THEME — only applies while <html> has .season-newyear (Dec 27 – Jan 31) */
+        .ny-only { display: none !important; }
+        .season-newyear .ny-only { display: inline-flex !important; }
+        .season-newyear .ny-hide { display: none; }
+        .season-newyear .night-bg {
+            background-image:
+                radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 27% 42%, rgba(255,236,190,0.8), transparent),
+                radial-gradient(1.5px 1.5px at 44% 11%, rgba(255,236,190,0.8), transparent),
+                radial-gradient(1px 1px at 61% 30%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1.5px 1.5px at 78% 15%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 91% 38%, rgba(255,236,190,0.9), transparent),
+                linear-gradient(180deg, #010107 0%, #070418 40%, #1c0d3a 68%, #5a2a5c 90%, #a8683c 100%);
+            background-size: 340px 300px, 270px 330px, 410px 360px, 310px 280px, 370px 410px, 290px 350px, 100% 100%;
+        }
+        .season-newyear .wave-1 path { fill: #4a1f8f; }
+        .season-newyear .wave-2 path { fill: #b0713a; }
+        .season-newyear .wave-3 path { fill: #f3c969; }
+        .season-newyear .wave-2 { opacity: 0.6; }
+        .season-newyear .wave-3 { opacity: 0.7; }
+
+        .ny-gold-text {
+            background: linear-gradient(100deg, #f7d77e 0%, #fff6d8 45%, #f0b94a 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .ny-chip {
+            align-items: center; gap: 0.4rem; white-space: nowrap;
+            padding: 0.3rem 0.75rem; border-radius: 9999px;
+            font-size: 0.6875rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums;
+            color: #fbe3a1; background: rgba(240, 185, 74, 0.12); border: 1px solid rgba(240, 185, 74, 0.4);
+        }
+        .season-newyear .login-rim {
+            background: linear-gradient(180deg, rgba(247,215,126,0.75), rgba(247,215,126,0.12) 45%, rgba(240,185,74,0.45));
+            box-shadow: 0 25px 70px -15px rgba(0,0,0,0.85), 0 0 60px -12px rgba(240,185,74,0.4);
+        }
+        .season-newyear .login-cta {
+            background: linear-gradient(90deg, #eeb544, #fbe09a, #eeb544); color: #1d1405;
+            box-shadow: 0 8px 24px -8px rgba(240,185,74,0.6);
+        }
+        .season-newyear .login-cta svg { color: inherit; }
+        .season-newyear .login-cta:hover { box-shadow: 0 10px 28px -6px rgba(240,185,74,0.75); }
+        .season-newyear .login-cta:focus-visible { box-shadow: 0 0 0 2px #100f16, 0 0 0 4px #fbe09a; }
+        /* Main cards get a gold rim along the top edge */
+        .season-newyear .view > .night-glass-card { border-color: rgba(240,185,74,0.28) !important; border-top-color: rgba(247,215,126,0.75) !important; }
+
+        /* The year in giant numerals, split either side of the login card (needs the room) */
+        .ny-year { display: none; }
+        @media (min-width: 1100px) {
+            .season-newyear .ny-year {
+                display: block; position: absolute; top: 50%; transform: translateY(-50%); z-index: -1; pointer-events: none;
+                font-size: min(19vw, 300px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; opacity: 0.9;
+                padding: 0 0.06em;
+            }
+            .ny-year-l { right: calc(100% + 1.5vw); }
+            .ny-year-r { left: calc(100% + 1.5vw); }
+        }
     </style>
 </head>
 <body class="text-white min-h-[100dvh] w-full relative overflow-x-hidden selection:bg-purple-500/30 font-sans flex flex-col items-center justify-start antialiased custom-scroll">
@@ -492,6 +569,9 @@
             <div id="loginView" class="view active mx-auto w-full">
                 <!-- Soft dot grid behind the card -->
                 <div class="login-dots" aria-hidden="true"></div>
+                <!-- New Year: the year either side of the card (filled in by the New Year script) -->
+                <div class="ny-year ny-year-l ny-gold-text" aria-hidden="true"></div>
+                <div class="ny-year ny-year-r ny-gold-text" aria-hidden="true"></div>
                 <!-- Luminous rim around the card -->
                 <div class="login-rim relative rounded-3xl p-px">
                 <section aria-labelledby="portal-heading" class="login-card relative overflow-hidden rounded-[23px] px-6 py-8 sm:px-8 sm:py-9">
@@ -513,8 +593,9 @@
                             <button type="button" role="tab" id="loginTabStaff" aria-selected="false" aria-controls="loginForm" data-role="staff" onclick="setLoginRole('staff')" class="login-tab relative z-10 rounded-full py-2 text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">Staff</button>
                         </div>
 
-                        <h1 id="portal-heading" class="login-anim text-2xl font-bold tracking-tight text-white">Welcome back</h1>
+                        <h1 id="portal-heading" class="login-anim text-2xl font-bold tracking-tight text-white"><span class="ny-hide">Welcome back</span><span class="ny-only ny-gold-text" data-ny-heading>Happy New Year</span></h1>
                         <p class="login-anim mt-1.5 text-sm text-zinc-400"><span id="loginSubtitleLead">Enter your Student ID for</span> <span id="loginActiveYear" class="font-medium text-violet-300">...</span>.</p>
+                        <div class="login-anim"><span class="ny-only ny-chip mt-4" data-ny-chip></span></div>
                     </header>
 
                     <form id="loginForm" class="login-anim mt-7 space-y-4" novalidate onsubmit="event.preventDefault(); submitLogin();">
@@ -583,6 +664,7 @@
                             <h3 class="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-1 sm:mb-2" id="ts-greeting">Hello Student,</h3>
                             <p class="text-gray-400 font-medium text-sm sm:text-base mb-3 sm:mb-5"><span id="ts-position">Position</span> &bull; <span id="ts-team">Team Name</span></p>
                             <div class="flex flex-wrap items-center gap-2">
+                                <span class="ny-only ny-chip" data-ny-chip></span>
                                 <!-- Disposable camera shortcut (filled in by loadCamera) -->
                                 <button id="cameraShortcut" class="cam-shortcut hidden" onclick="cameraShortcutClick()" title="Disposable Camera" aria-label="Disposable Camera">
                                     <span id="cameraShortcutPreviews" class="cam-mini-stack hidden"></span>
@@ -2362,6 +2444,7 @@
             state.currentWeekEntries.push(entry);
             logChange({ year: state.activeYear, studentId: state.currentUser.id, weekId: CURRENT_WEEK_ID_AZ, actor: studentActor(), action: 'add', details: { after: entry } });
             showToast("Hours added to current week!");
+            if (window.celebrateNewYear) window.celebrateNewYear();
             document.getElementById('entryHours').value = "";
             document.getElementById('entryTask').value = "";
         }
@@ -5142,18 +5225,13 @@
     window.onload = init;
 </script>
     <!-- Christmas snowfall: snowflakes and snowmen drifting down over the page.
-         Shows from Nov 15 through Dec 31 (see SNOW_SEASON). Sits above the page but
+         Shows from the day after Thanksgiving through Dec 26 (see CAB_SEASON in the
+         head). Sits above the page but
          under pop-ups and toasts, and never blocks taps. -->
     <canvas id="snowLayer" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none;display:none;"></canvas>
     <script>
     (function () {
-        // Season window (month is 0-based: 10 = Nov, 11 = Dec)
-        const SNOW_SEASON = { start: [10, 15], end: [11, 31] };
-        const now = new Date();
-        const md = now.getMonth() * 100 + now.getDate();
-        const inSeason = md >= SNOW_SEASON.start[0] * 100 + SNOW_SEASON.start[1]
-                      && md <= SNOW_SEASON.end[0] * 100 + SNOW_SEASON.end[1];
-        if (!inSeason) return;
+        if (window.CAB_SEASON.name !== 'christmas') return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         const canvas = document.getElementById('snowLayer');
@@ -5238,6 +5316,230 @@
         });
         resize();
         requestAnimationFrame(frame);
+    })();
+    </script>
+
+    <!-- New Year: countdown to midnight (Arizona time) and fireworks, Dec 27 through Jan 31.
+         Each page load opens with a short show over the page, then the fireworks move
+         behind the cards. Never blocks taps. -->
+    <canvas id="fireworksLayer" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none;display:none;"></canvas>
+    <script>
+    (function () {
+        if (window.CAB_SEASON.name !== 'newyear') return;
+
+        // ---------- Words and countdown ----------
+        const YEAR = window.CAB_SEASON.year;
+        const MIDNIGHT = Date.UTC(YEAR, 0, 1, 7);   // 12:00 AM Jan 1 in Arizona (UTC-7, no DST)
+        const DAY = 86400000;
+        const pad = n => String(n).padStart(2, '0');
+        const setText = (sel, text) => document.querySelectorAll(sel).forEach(el => { if (el.textContent !== text) el.textContent = text; });
+
+        document.querySelector('.ny-year-l').textContent = String(YEAR).slice(0, 2);
+        document.querySelector('.ny-year-r').textContent = String(YEAR).slice(2);
+
+        let finale = function () {};    // set below once fireworks are running
+        let wasBefore = Date.now() < MIDNIGHT;
+        function tick() {
+            const left = MIDNIGHT - Date.now();
+            if (left > 0) {
+                const s = Math.ceil(left / 1000);
+                setText('[data-ny-heading]', 'Almost ' + YEAR);
+                setText('[data-ny-chip]', left > DAY
+                    ? Math.ceil(left / DAY) + ' days until ' + YEAR
+                    : pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60) + ' until ' + YEAR);
+                setTimeout(tick, left % 1000 || 1000);
+                return;
+            }
+            setText('[data-ny-heading]', 'Happy New Year');
+            setText('[data-ny-chip]', 'Happy ' + YEAR + '!');
+            if (wasBefore) { wasBefore = false; finale(); }
+        }
+        tick();
+
+        // ---------- Fireworks ----------
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const canvas = document.getElementById('fireworksLayer');
+        const ctx = canvas.getContext('2d');
+        const COLORS = [[247, 215, 126], [255, 244, 214], [255, 122, 162], [167, 139, 250], [96, 200, 255], [255, 158, 74]];
+        const GOLD = COLORS[0];
+        const GRAVITY = 70, OPENING = 9;            // px/s², seconds of show over the page
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const pick = list => list[Math.floor(Math.random() * list.length)];
+
+        let W = 0, H = 0, rockets = [], sparks = [], flashes = [];
+        let clock = 0, last = 0, raf = 0, nextLaunch = 0.3, showUntil = OPENING, inFront = true;
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth; H = window.innerHeight;
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        const isWide = () => W >= 1000;
+
+        function launch(opts) {
+            // On wide screens stay either side of the card, where the sky is visible
+            const x = isWide() ? (Math.random() < 0.5 ? rand(0.06, 0.3) : rand(0.7, 0.94)) * W : rand(0.12, 0.88) * W;
+            const top = rand(0.1, isWide() ? 0.45 : 0.36) * H;
+            rockets.push(Object.assign({ x, y: H + 10, x0: x + rand(-40, 40), x1: x, top, t: 0, life: rand(0.8, 1.15), color: pick(COLORS) }, opts));
+        }
+
+        function spark(x, y, vx, vy, life, color, extra) {
+            sparks.push(Object.assign({ x, y, vx, vy, life, age: 0, color, drag: 1.5, width: 1.8, tail: 0.09, twinkle: Math.random() < 0.3 }, extra));
+        }
+
+        function burst(r) {
+            flashes.push({ x: r.x1, y: r.top, age: 0, color: r.color });
+            if (r.text) return burstText(r);
+            const size = Math.min(W, 900) / 900 * 0.45 + 0.55;      // smaller on phones
+            const n = isWide() ? 90 : 56;
+            const kind = Math.random();
+            if (kind < 0.25) {                                      // willow: long, drooping gold
+                for (let i = 0; i < n; i++) {
+                    const a = rand(0, Math.PI * 2), v = rand(60, 260) * size;
+                    spark(r.x1, r.top, Math.cos(a) * v, Math.sin(a) * v - 30, rand(1.8, 2.8), GOLD, { drag: 1.3, tail: 0.2, width: 1.5 });
+                }
+            } else if (kind < 0.45) {                               // ring with a bright core
+                const tilt = rand(0.35, 1), spin = rand(0, Math.PI), core = pick(COLORS);
+                for (let i = 0; i < n * 0.6; i++) {
+                    const a = i / (n * 0.6) * Math.PI * 2, cx = Math.cos(a) * 270 * size, cy = Math.sin(a) * 270 * size * tilt;
+                    spark(r.x1, r.top, cx * Math.cos(spin) - cy * Math.sin(spin), cx * Math.sin(spin) + cy * Math.cos(spin), rand(1.3, 1.7), r.color);
+                }
+                for (let i = 0; i < n * 0.4; i++) {
+                    const a = rand(0, Math.PI * 2), v = rand(20, 120) * size;
+                    spark(r.x1, r.top, Math.cos(a) * v, Math.sin(a) * v, rand(0.9, 1.4), core);
+                }
+            } else {                                                // full round shell, two colours
+                const second = pick(COLORS);
+                for (let i = 0; i < n; i++) {
+                    const a = rand(0, Math.PI * 2), v = Math.sqrt(Math.random()) * 330 * size;
+                    spark(r.x1, r.top, Math.cos(a) * v, Math.sin(a) * v, rand(1.2, 2), v > 200 * size ? r.color : second);
+                }
+            }
+        }
+
+        // Sparks fly out into the shape of some text, hang there, then fall
+        function burstText(r) {
+            const off = document.createElement('canvas'), fs = Math.min(W * 0.32, 260);
+            off.width = Math.ceil(fs * 2.8); off.height = Math.ceil(fs * 1.1);
+            const o = off.getContext('2d');
+            o.font = '800 ' + fs + 'px Inter, sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle';
+            o.fillText(r.text, off.width / 2, off.height / 2);
+            const px = o.getImageData(0, 0, off.width, off.height).data, step = Math.max(5, Math.round(fs / 24));
+            for (let y = 0; y < off.height; y += step) for (let x = 0; x < off.width; x += step) {
+                if (px[(y * off.width + x) * 4 + 3] < 128) continue;
+                spark(r.x1, r.top, 0, 0, rand(3, 3.8), Math.random() < 0.75 ? GOLD : COLORS[1],
+                    { tx: r.x1 + x - off.width / 2, ty: r.top + y - off.height / 2, width: Math.max(2, step * 0.45), tail: 0.03 });
+            }
+        }
+
+        const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+
+        function draw(dt) {
+            ctx.clearRect(0, 0, W, H);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.lineCap = 'round';
+
+            flashes = flashes.filter(f => (f.age += dt) < 0.45);
+            for (const f of flashes) {
+                const R = 170, g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
+                g.addColorStop(0, rgba(f.color, 0.45 * (1 - f.age / 0.45))); g.addColorStop(1, rgba(f.color, 0));
+                ctx.fillStyle = g; ctx.fillRect(f.x - R, f.y - R, R * 2, R * 2);
+            }
+
+            const going = [];
+            for (const r of rockets) {
+                r.t += dt;
+                const k = Math.min(1, r.t / r.life), e = 1 - (1 - k) * (1 - k);
+                const px = r.x, py = r.y;
+                r.x = r.x0 + (r.x1 - r.x0) * e; r.y = H + 10 + (r.top - H - 10) * e;
+                ctx.strokeStyle = rgba(GOLD, 0.85); ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + (px - r.x) * 3, r.y + (py - r.y) * 3 + 4); ctx.stroke();
+                if (k >= 1) burst(r); else going.push(r);
+            }
+            rockets = going;
+
+            sparks = sparks.filter(p => (p.age += dt) < p.life);
+            for (const p of sparks) {
+                if (p.tx !== undefined && p.age < p.life * 0.62) {
+                    const ease = 1 - Math.exp(-5 * dt), ox = p.x, oy = p.y;
+                    p.x += (p.tx - p.x) * ease; p.y += (p.ty - p.y) * ease;
+                    p.vx = (p.x - ox) / (dt || 1); p.vy = (p.y - oy) / (dt || 1);
+                } else {
+                    const d = Math.exp(-p.drag * dt);
+                    p.vx *= d; p.vy = p.vy * d + GRAVITY * dt;
+                    p.x += p.vx * dt; p.y += p.vy * dt;
+                }
+                const left = 1 - p.age / p.life;
+                let a = Math.min(1, left * 1.8);
+                if (p.twinkle && left < 0.5) a *= Math.random() < 0.5 ? 0.25 : 1;
+                ctx.strokeStyle = rgba(p.color, a); ctx.lineWidth = p.width;
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * p.tail, p.y - p.vy * p.tail + 0.1); ctx.stroke();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        const setLayer = front => { inFront = front; canvas.style.zIndex = front ? 900 : -1; };
+        // Behind the cards there's only sky to see on wide screens and around the login card
+        const skyVisible = () => isWide() || document.getElementById('loginView').classList.contains('active');
+
+        function frame(ts) {
+            const dt = Math.min(Math.max(0, ts - last) / 1000, 0.05); last = ts; clock += dt;
+            const showing = clock < showUntil;
+            const empty = !rockets.length && !sparks.length && !flashes.length;
+            if (!showing && inFront && empty) setLayer(false);      // show's over: move behind the page
+            if (clock >= nextLaunch) {
+                if (showing) {
+                    launch();
+                    if (Math.random() < 0.3) launch();
+                    nextLaunch = clock + rand(0.45, 0.95);
+                } else if (!inFront) {
+                    if (skyVisible()) launch();
+                    nextLaunch = clock + rand(2.5, 5);
+                }
+            }
+            draw(dt);
+            raf = 0;
+            if (document.hidden) return;
+            // Nothing on screen: sleep until the next launch instead of redrawing an empty sky
+            if (!showing && !inFront && !rockets.length && !sparks.length && !flashes.length) {
+                const wait = Math.max(0, nextLaunch - clock);
+                sleeper = setTimeout(() => { sleeper = 0; clock += wait; wake(); }, wait * 1000);
+            } else raf = requestAnimationFrame(frame);
+        }
+        let sleeper = 0;
+        function wake() {
+            clearTimeout(sleeper); sleeper = 0;
+            if (raf || document.hidden) return;
+            last = performance.now(); raf = requestAnimationFrame(frame);
+        }
+
+        // A quick three-shell salute, used when hours are logged
+        window.celebrateNewYear = function () {
+            setLayer(true);
+            for (let i = 0; i < 3; i++) launch({ life: 0.7 + i * 0.22 });
+            wake();
+        };
+        // Midnight on New Year's Eve with the page open
+        finale = function () {
+            setLayer(true);
+            // Spell the year out in sparks, unless the login page's giant numerals already show it
+            const numerals = document.querySelector('.ny-year-l').getClientRects().length > 0;
+            if (numerals) for (let i = 0; i < 4; i++) launch();
+            else launch({ text: String(YEAR), x0: W / 2, x1: W / 2, top: H * 0.24, life: 0.9, color: GOLD });
+            showUntil = clock + 16; nextLaunch = clock + 1.6;
+            wake();
+        };
+
+        window.addEventListener('resize', resize);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { cancelAnimationFrame(raf); raf = 0; clearTimeout(sleeper); sleeper = 0; }
+            else wake();
+        });
+        resize();
+        canvas.style.display = 'block';
+        wake();
     })();
     </script>
 </body>
