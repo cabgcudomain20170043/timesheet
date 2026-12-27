@@ -37,7 +37,7 @@
 
     <!-- Seasonal look, decided once per page load on Arizona time:
            christmas: the day after Thanksgiving through Dec 26 (snowfall)
-           newyear:   Dec 27 through Jan 31 (fireworks, gold theme, countdown)
+           newyear:   Dec 27 through Jan 15 (fireworks, gold theme, countdown)
          To preview out of season, add ?season=newyear, ?season=christmas or ?season=none to the URL. -->
     <script>
         window.CAB_SEASON = (function () {
@@ -46,7 +46,7 @@
             const thanksgiving = 1 + ((4 - nov1 + 7) % 7) + 21;           // 4th Thursday of November
             let name = 'none';
             if ((m === 11 && d > thanksgiving) || (m === 12 && d <= 26)) name = 'christmas';
-            else if ((m === 12 && d >= 27) || m === 1) name = 'newyear';
+            else if ((m === 12 && d >= 27) || (m === 1 && d <= 15)) name = 'newyear';
             const preview = new URLSearchParams(location.search).get('season');
             if (['newyear', 'christmas', 'none'].includes(preview)) name = preview;
             document.documentElement.classList.add('season-' + name);
@@ -483,7 +483,7 @@
         .cam-like-btn.liked { color: #fb7185; border-color: rgba(251, 113, 133, 0.6); background: rgba(244, 63, 94, 0.15); }
         .cam-like-btn.liked svg { fill: currentColor; }
 
-        /* NEW YEAR THEME — only applies while <html> has .season-newyear (Dec 27 – Jan 31) */
+        /* NEW YEAR THEME — only applies while <html> has .season-newyear (Dec 27 – Jan 15) */
         .ny-only { display: none !important; }
         .season-newyear .ny-only { display: inline-flex !important; }
         .season-newyear .ny-hide { display: none; }
@@ -5319,7 +5319,7 @@
     })();
     </script>
 
-    <!-- New Year: countdown to midnight (Arizona time) and fireworks, Dec 27 through Jan 31.
+    <!-- New Year: countdown to midnight (Arizona time) and fireworks, Dec 27 through Jan 15.
          Each page load opens with a short show over the page, then the fireworks move
          behind the cards. Never blocks taps. -->
     <canvas id="fireworksLayer" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:900;pointer-events:none;display:none;"></canvas>
